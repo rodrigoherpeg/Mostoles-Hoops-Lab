@@ -533,6 +533,50 @@
             <option value="18:00">18:00</option>
             <option value="19:00">19:00</option>
             <option value="20:00">20:00</option>
+            <option value="21:00">21:00</option>
+          `;
+        }
+      } else {
+        timeSelect.innerHTML = `
+          <option value="09:00">09:00</option>
+          <option value="10:00">10:00</option>
+          <option value="11:00">11:00</option>
+          <option value="12:00">12:00</option>
+          <option value="13:00">13:00</option>
+          <option value="16:00">16:00</option>
+          <option value="17:00">17:00</option>
+          <option value="18:00">18:00</option>
+          <option value="19:00">19:00</option>
+          <option value="20:00">20:00</option>
+          <option value="A consultar">Otra hora (a consultar)</option>
+        `;
+      }
+    }
+      const input = document.getElementById('booking-date');
+      const err = document.getElementById('date-error');
+      const timeSelect = document.getElementById('booking-time');
+      const val = input.value;
+      err.classList.add('hidden');
+
+      if (!val) return;
+      if (val === '2027-01-12') {
+        err.textContent = 'Fecha no disponible, elige otro día.';
+        err.classList.remove('hidden');
+        input.value = '';
+        return;
+      }
+
+      if (val > '2027-01-25') {
+        const dt = new Date(val + 'T12:00:00');
+        const day = dt.getDay();
+        if (day === 0 || day === 6) {
+          timeSelect.innerHTML = `<option value="A consultar (fin de semana)">A consultar (fin de semana)</option>`;
+        } else {
+          timeSelect.innerHTML = `
+            <option value="17:00">17:00</option>
+            <option value="18:00">18:00</option>
+            <option value="19:00">19:00</option>
+            <option value="20:00">20:00</option>
           `;
         }
       } else {
