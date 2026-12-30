@@ -1,14 +1,935 @@
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script>
-  // Configuración Supabase
-  const SUPABASE_URL = 'https://iluzmzmnndbbgetmrqxz.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_mOImUHPXUZQFF2M5UyFCkQ_Eff5nJXr';
-  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Móstoles Hoops Lab | Tecnificaciones de Baloncesto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+          },
+          colors: {
+            hoop: {
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f17;
+      color: #f8fafc;
+    }
+    .hero-bg {
+      background-image: linear-gradient(to bottom, rgba(11, 15, 23, 0.72), rgba(11, 15, 23, 0.96)),
+        url('https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+    }
+    input[type="range"].level-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].level-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 3px solid #f97316;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(249, 115, 22, 0.65);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].level-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].level-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 3px solid #f97316;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(249, 115, 22, 0.65);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-hoop-500 selection:text-white">
 
-  // Configuración EmailJS
-  const EMAILJS_PUBLIC_KEY = 'efQwWtKLd6YQLzx77';
-  const EMAILJS_SERVICE_ID = 'service_bwopkvi';
-  const EMAILJS_TEMPLATE_ID = 'template_y514m2j';
-  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-</script>
+  <!-- Navegación -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0b0f17]/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
+      <a href="#inicio" class="flex items-center gap-2.5">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-hoop-500 text-lg font-bold text-white shadow-lg shadow-hoop-500/25">🏀</span>
+        <span class="font-display text-xl tracking-wide text-white uppercase">Móstoles <span class="text-hoop-500">Hoops Lab</span></span>
+      </a>
+
+      <nav class="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex">
+        <a href="#inicio" class="transition hover:text-white">Inicio</a>
+        <a href="#sobre-mi" class="transition hover:text-white">Sobre mí</a>
+        <a href="#pistas" class="transition hover:text-white">Pistas</a>
+        <a href="#precios" class="transition hover:text-white">Precios</a>
+        <a href="#apuntarse" class="transition hover:text-white">Apuntarse</a>
+      </nav>
+
+      <div id="nav-auth-area" class="flex items-center gap-2">
+        <button onclick="openAuthModal()" class="rounded-xl bg-hoop-500 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-hoop-500/25 transition hover:bg-hoop-600">
+          Acceder / Registrarse
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="inicio" class="hero-bg relative overflow-hidden py-20 sm:py-28">
+    <div class="mx-auto max-w-5xl px-4 text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-hoop-500/40 bg-hoop-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-hoop-400">
+        Tecnificaciones de Baloncesto · Móstoles
+      </span>
+      <h1 class="mt-6 font-display text-5xl font-bold uppercase tracking-tight text-white sm:text-7xl">
+        Lleva tu juego al <span class="text-hoop-500">siguiente nivel</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-base text-slate-300 sm:text-lg">
+        Tecnificaciones personalizadas de baloncesto para que trabajes <strong class="text-white">lo que más te cuesta</strong>, ganes confianza en pista y te lo pases en grande sin perder nunca la diversión.
+      </p>
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+        <a href="#apuntarse" class="rounded-xl bg-hoop-500 px-7 py-3.5 text-sm font-bold uppercase tracking-wide text-white shadow-lg shadow-hoop-500/30 transition hover:bg-hoop-600">
+          Reservar tecnificación
+        </a>
+        <a href="#sobre-mi" class="rounded-xl border border-white/20 bg-white/5 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/10">
+          Conoce a Rodrigo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sobre mí -->
+  <section id="sobre-mi" class="border-t border-white/5 py-20">
+    <div class="mx-auto max-w-6xl px-4">
+      <div class="grid items-center gap-10 rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-2xl md:grid-cols-12 md:p-10">
+        <div class="md:col-span-5">
+          <div class="relative mx-auto aspect-[3/4] max-w-sm overflow-hidden rounded-2xl border-2 border-hoop-500/50 bg-slate-800 shadow-xl">
+            <img
+              src="https://iluzmzmnndbbgetmrqxz.supabase.co/storage/v1/object/public/Avatars/WhatsApp%20Image%202026-12-16%20at%2023.14.32%20(2).jpeg"
+              alt="Rodrigo - Entrenador de Móstoles Hoops Lab"
+              class="h-full w-full object-cover object-top"
+            />
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4">
+              <p class="font-display text-xl uppercase tracking-wide text-white">Rodrigo</p>
+              <p class="text-xs font-medium text-hoop-400">18 años · Móstoles, Madrid</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-7">
+          <p class="text-xs font-bold uppercase tracking-widest text-hoop-400">Sobre mí · Tu entrenador</p>
+          <h2 class="mt-2 font-display text-3xl font-bold uppercase text-white sm:text-4xl">
+            Conoce a Rodrigo
+          </h2>
+
+          <div class="mt-5 flex flex-wrap gap-2.5">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-300">
+              🎓 Estudiante de INEF (CCAFYD)
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-hoop-500/40 bg-hoop-500/10 px-3.5 py-1.5 text-xs font-semibold text-hoop-300">
+              🏀 Jugador Federado (8 años)
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-sky-500/40 bg-sky-500/10 px-3.5 py-1.5 text-xs font-semibold text-sky-300">
+              🦓 Árbitro Federado (3 años)
+            </span>
+          </div>
+
+          <p class="mt-5 text-sm leading-relaxed text-slate-300 sm:text-base">
+            Soy Rodrigo, tengo 18 años y soy estudiante de <strong class="text-white">INEF (Ciencias de la Actividad Física y del Deporte)</strong>, además de jugador y árbitro federado. Llevo unos 8 años jugando y 3 arbitrando, lo que me da una visión completa tanto desde dentro de la pista como del reglamento.
+          </p>
+          <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+            Trabajamos <strong class="text-white">lo que más te cuesta</strong> sin perder nunca la diversión y el disfrute del baloncesto. Somos nuevos en este sector, pero lo hacemos con muchísimas ganas y vamos a dar el 100% en cada sesión para ayudarte con tus objetivos: <span class="text-hoop-300">tiro, bote, finalizaciones, pases y defensa</span>.
+          </p>
+
+          <div class="mt-6 grid grid-cols-3 gap-3">
+            <div class="rounded-2xl border border-white/10 bg-slate-950/60 p-3.5 text-center">
+              <p class="font-display text-2xl font-bold text-hoop-500">8+</p>
+              <p class="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-400">Años jugando</p>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-950/60 p-3.5 text-center">
+              <p class="font-display text-2xl font-bold text-sky-400">3+</p>
+              <p class="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-400">Años árbitro</p>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-slate-950/60 p-3.5 text-center">
+              <p class="font-display text-2xl font-bold text-emerald-400">INEF</p>
+              <p class="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-400">Formación</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pistas -->
+  <section id="pistas" class="border-t border-white/5 py-20">
+    <div class="mx-auto max-w-6xl px-4">
+      <div class="text-center">
+        <p class="text-xs font-bold uppercase tracking-widest text-hoop-400">Instalaciones al aire libre</p>
+        <h2 class="mt-2 font-display text-3xl font-bold uppercase text-white sm:text-4xl">¿Dónde entrenamos?</h2>
+        <p class="mx-auto mt-3 max-w-2xl text-sm text-slate-400 sm:text-base">
+          Todas las sesiones principales son al aire libre en Móstoles. En ciertas ocasiones podemos adaptarnos a otras pistas externas si lo necesitáis.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2">
+        <div class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 transition hover:border-hoop-500/50">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span class="rounded-full bg-hoop-500/15 px-3 py-1 text-xs font-semibold text-hoop-400">Pista principal 1</span>
+              <h3 class="mt-3 font-display text-2xl font-bold uppercase text-white">Pistas del Soto</h3>
+              <p class="mt-2 text-sm text-slate-400">Parque El Soto, Móstoles (Madrid). Zona amplia al aire libre ideal para trabajo de tiro, bote y finalizaciones.</p>
+            </div>
+            <span class="text-3xl">📍</span>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=Pistas+de+baloncesto+El+Soto+Mostoles" target="_blank" rel="noopener"
+            class="mt-5 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white transition hover:bg-hoop-500 hover:border-hoop-500">
+            Ver en Google Maps →
+          </a>
+        </div>
+
+        <div class="rounded-3xl border border-white/10 bg-slate-900/70 p-6 transition hover:border-hoop-500/50">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span class="rounded-full bg-hoop-500/15 px-3 py-1 text-xs font-semibold text-hoop-400">Pista principal 2</span>
+              <h3 class="mt-3 font-display text-2xl font-bold uppercase text-white">Pistas de Prado Ovejero</h3>
+              <p class="mt-2 text-sm text-slate-400">Barrio de Prado Ovejero, Móstoles (Madrid). Espacio perfecto para tecnificación individual, dúo o trío.</p>
+            </div>
+            <span class="text-3xl">📍</span>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=Pistas+de+baloncesto+Prado+Ovejero+Mostoles" target="_blank" rel="noopener"
+            class="mt-5 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white transition hover:bg-hoop-500 hover:border-hoop-500">
+            Ver en Google Maps →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Precios -->
+  <section id="precios" class="border-t border-white/5 py-20">
+    <div class="mx-auto max-w-6xl px-4">
+      <div class="text-center">
+        <p class="text-xs font-bold uppercase tracking-widest text-hoop-400">Tarifas por sesión</p>
+        <h2 class="mt-2 font-display text-3xl font-bold uppercase text-white sm:text-4xl">Elige tu modalidad</h2>
+        <p class="mx-auto mt-3 max-w-xl text-sm text-slate-400">Siempre menos de 10 € por persona. Cuantos más vengáis, mejor precio por jugador.</p>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        <div class="flex flex-col rounded-3xl border border-white/10 bg-slate-900/70 p-7">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">1 Jugador</p>
+          <h3 class="mt-1 font-display text-2xl font-bold uppercase text-white">Individual</h3>
+          <div class="mt-4 flex items-baseline gap-1">
+            <span class="font-display text-5xl font-bold text-white">9€</span>
+            <span class="text-sm text-slate-400">/ sesión total</span>
+          </div>
+          <ul class="mt-6 flex-1 space-y-2.5 text-sm text-slate-300">
+            <li>✓ Atención 100% personalizada</li>
+            <li>✓ Plan enfocado en tu objetivo principal</li>
+            <li>✓ Tiro, bote, finalización, pase y defensa</li>
+          </ul>
+          <button onclick="selectPackAndScroll('individual')" class="mt-7 w-full rounded-xl border border-white/20 bg-white/5 py-3 text-sm font-semibold text-white transition hover:bg-hoop-500 hover:border-hoop-500">
+            Elegir Individual
+          </button>
+        </div>
+
+        <div class="relative flex flex-col rounded-3xl border-2 border-hoop-500 bg-slate-900/90 p-7 shadow-xl shadow-hoop-500/15">
+          <span class="absolute -top-3.5 right-6 rounded-full bg-hoop-500 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">Más popular</span>
+          <p class="text-xs font-bold uppercase tracking-wider text-hoop-400">2 Jugadores</p>
+          <h3 class="mt-1 font-display text-2xl font-bold uppercase text-white">Dúo</h3>
+          <div class="mt-4 flex items-baseline gap-1">
+            <span class="font-display text-5xl font-bold text-white">16€</span>
+            <span class="text-sm text-slate-400">/ sesión (8€ / pers.)</span>
+          </div>
+          <ul class="mt-6 flex-1 space-y-2.5 text-sm text-slate-300">
+            <li>✓ Ahorras 2 € respecto al individual</li>
+            <li>✓ Situaciones reales de 1x1 y cooperación</li>
+            <li>✓ Ficha y objetivo propio para cada uno</li>
+          </ul>
+          <button onclick="selectPackAndScroll('duo')" class="mt-7 w-full rounded-xl bg-hoop-500 py-3 text-sm font-bold text-white transition hover:bg-hoop-600">
+            Elegir Dúo
+          </button>
+        </div>
+
+        <div class="flex flex-col rounded-3xl border border-white/10 bg-slate-900/70 p-7">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">3 Jugadores · Mejor oferta</p>
+          <h3 class="mt-1 font-display text-2xl font-bold uppercase text-white">Trío</h3>
+          <div class="mt-4 flex items-baseline gap-1">
+            <span class="font-display text-5xl font-bold text-white">21€</span>
+            <span class="text-sm text-slate-400">/ sesión (7€ / pers.)</span>
+          </div>
+          <ul class="mt-6 flex-1 space-y-2.5 text-sm text-slate-300">
+            <li>✓ Solo 7 € por jugador</li>
+            <li>✓ Ejercicios dinámicos y divertidos en grupo</li>
+            <li>✓ Ficha y objetivo propio para los 3</li>
+          </ul>
+          <button onclick="selectPackAndScroll('trio')" class="mt-7 w-full rounded-xl border border-white/20 bg-white/5 py-3 text-sm font-semibold text-white transition hover:bg-hoop-500 hover:border-hoop-500">
+            Elegir Trío
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Inscripción paso a paso -->
+  <section id="apuntarse" class="border-t border-white/5 py-20">
+    <div class="mx-auto max-w-4xl px-4">
+      <div class="text-center">
+        <p class="text-xs font-bold uppercase tracking-widest text-hoop-400">Inscripción</p>
+        <h2 class="mt-2 font-display text-3xl font-bold uppercase text-white sm:text-4xl">Apúntate a tu tecnificación</h2>
+        <p class="mt-2 text-sm text-slate-400">Inicia sesión para que tu solicitud quede guardada y puedas ver cuando Rodrigo la apruebe.</p>
+      </div>
+
+      <div class="mt-8 rounded-3xl border border-white/10 bg-slate-900/80 p-6 shadow-2xl sm:p-8">
+        <!-- Paso 1: Modalidad -->
+        <div>
+          <h3 class="font-display text-xl uppercase text-white">1. Modalidad y pista</h3>
+          <div class="mt-4 grid gap-3 sm:grid-cols-3">
+            <button type="button" onclick="setPack('individual')" id="pack-btn-individual" class="rounded-2xl border p-4 text-left transition">
+              <p class="font-bold text-white">Individual</p>
+              <p class="text-xs text-slate-400">1 jugador · 9 €</p>
+            </button>
+            <button type="button" onclick="setPack('duo')" id="pack-btn-duo" class="rounded-2xl border p-4 text-left transition">
+              <p class="font-bold text-white">Dúo</p>
+              <p class="text-xs text-slate-400">2 jugadores · 16 €</p>
+            </button>
+            <button type="button" onclick="setPack('trio')" id="pack-btn-trio" class="rounded-2xl border p-4 text-left transition">
+              <p class="font-bold text-white">Trío</p>
+              <p class="text-xs text-slate-400">3 jugadores · 21 €</p>
+            </button>
+          </div>
+
+          <div class="mt-4">
+            <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">Pista preferida</label>
+            <select id="booking-court" class="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-sm text-white focus:border-hoop-500 focus:outline-none">
+              <option value="Pistas del Soto (Móstoles)">Pistas del Soto (Móstoles)</option>
+              <option value="Pistas de Prado Ovejero (Móstoles)">Pistas de Prado Ovejero (Móstoles)</option>
+              <option value="Otra pista externa (a consultar)">Otra pista externa (a consultar)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Paso 2: Datos de jugadores -->
+        <div class="mt-8 border-t border-white/10 pt-8">
+          <h3 class="font-display text-xl uppercase text-white">2. Datos de los jugadores</h3>
+          <div id="players-container" class="mt-4 space-y-6"></div>
+        </div>
+
+        <!-- Paso 3: Fecha y hora -->
+        <div class="mt-8 border-t border-white/10 pt-8">
+          <h3 class="font-display text-xl uppercase text-white">3. Fecha y horario</h3>
+          <p class="mt-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs font-medium text-amber-200">
+            Debes dejar un margen mínimo de <strong>3 días</strong> desde hoy para organizar tu sesión.
+          </p>
+
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">Fecha deseada</label>
+              <input type="date" id="booking-date" onchange="handleDateChange()"
+                class="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-sm text-white focus:border-hoop-500 focus:outline-none" />
+              <p id="date-error" class="mt-1.5 hidden text-xs font-medium text-red-400"></p>
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">Horario</label>
+              <select id="booking-time"
+                class="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-sm text-white focus:border-hoop-500 focus:outline-none">
+                <option value="16:00">16:00</option>
+                <option value="17:00">17:00</option>
+                <option value="18:00">18:00</option>
+                <option value="19:00">19:00</option>
+                <option value="20:00">20:00</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="booking-feedback" class="mt-6 hidden rounded-xl p-4 text-sm font-medium"></div>
+
+        <button type="button" id="submit-booking-btn" onclick="submitBooking()"
+          class="mt-6 w-full rounded-xl bg-hoop-500 py-4 text-sm font-bold uppercase tracking-wide text-white shadow-lg shadow-hoop-500/25 transition hover:bg-hoop-600">
+          Enviar solicitud
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel Privado de Rodrigo (solo visible si role === 'admin') -->
+  <section id="admin-panel" class="hidden border-t border-hoop-500/30 bg-slate-950/90 py-16">
+    <div class="mx-auto max-w-6xl px-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="rounded-full bg-hoop-500/20 px-3 py-1 text-xs font-bold uppercase text-hoop-400">Panel de Administrador</span>
+          <h2 class="mt-2 font-display text-3xl font-bold uppercase text-white">Solicitudes recibidas</h2>
+        </div>
+        <button onclick="loadAdminRequests()" class="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10">
+          ↻ Actualizar lista
+        </button>
+      </div>
+
+      <div class="mt-6 grid gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl border border-white/10 bg-slate-900 p-4">
+          <p class="text-xs text-slate-400">Pendientes</p>
+          <p id="stat-pending" class="font-display text-3xl font-bold text-amber-400">0</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-slate-900 p-4">
+          <p class="text-xs text-slate-400">Aprobadas</p>
+          <p id="stat-approved" class="font-display text-3xl font-bold text-emerald-400">0</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-slate-900 p-4">
+          <p class="text-xs text-slate-400">Ingresos aprobados</p>
+          <p id="stat-revenue" class="font-display text-3xl font-bold text-hoop-500">0 €</p>
+        </div>
+      </div>
+
+      <div id="admin-requests-list" class="mt-6 space-y-4"></div>
+    </div>
+  </section>
+
+  <!-- Pie de página -->
+  <footer class="border-t border-white/10 py-8 text-center text-xs text-slate-500">
+    <p>© 2026 Móstoles Hoops Lab · Tecnificaciones de baloncesto en Móstoles</p>
+  </footer>
+
+  <!-- Modal Auth (Acceder / Registrarse) -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="relative w-full max-w-md rounded-3xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
+      <button onclick="closeAuthModal()" class="absolute right-4 top-4 text-slate-400 hover:text-white">✕</button>
+      <h3 class="font-display text-2xl font-bold uppercase text-white">Tu cuenta</h3>
+      <div class="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-950 p-1">
+        <button id="tab-login" onclick="setAuthMode('login')" class="rounded-lg bg-hoop-500 py-2 text-xs font-bold text-white">Iniciar sesión</button>
+        <button id="tab-signup" onclick="setAuthMode('signup')" class="rounded-lg py-2 text-xs font-semibold text-slate-400">Registrarse</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="mt-5 space-y-3.5">
+        <div id="signup-name-wrap" class="hidden">
+          <label class="mb-1 block text-xs font-semibold text-slate-300">Nombre completo</label>
+          <input id="auth-name" type="text" placeholder="Ej: Carlos López"
+            class="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-hoop-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">Correo electrónico</label>
+          <input id="auth-email" type="email" required placeholder="tu@correo.com"
+            class="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-hoop-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">Contraseña</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="Mínimo 6 caracteres"
+            class="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-hoop-500 focus:outline-none" />
+        </div>
+        <p id="auth-msg" class="hidden rounded-lg p-2.5 text-xs font-medium"></p>
+        <button type="submit" id="auth-submit-btn" class="w-full rounded-xl bg-hoop-500 py-3 text-sm font-bold text-white hover:bg-hoop-600">
+          Entrar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Mi Perfil (Mis Solicitudes del alumno) -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
+      <button onclick="closeProfileModal()" class="absolute right-4 top-4 text-slate-400 hover:text-white">✕</button>
+      <h3 class="font-display text-2xl font-bold uppercase text-white">Mis solicitudes</h3>
+      <p id="profile-email-label" class="mt-1 text-xs text-slate-400"></p>
+      <div id="my-requests-list" class="mt-5 space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    // === CONFIGURACIÓN REAL DE SUPABASE Y EMAILJS ===
+    const SUPABASE_URL = 'https://iluzmzmnndbbgetmrqxz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_mOImUHPXUZQFF2M5UyFCkQ_Eff5nJXr';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const EMAILJS_PUBLIC_KEY = 'efQwWtKLd6YQLzx77';
+    const EMAILJS_SERVICE_ID = 'service_bwopkvi';
+    const EMAILJS_TEMPLATE_ID = 'template_y514m2j';
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+    // Estado global
+    const PACKS = {
+      individual: { label: 'Individual', count: 1, price: 9 },
+      duo: { label: 'Dúo', count: 2, price: 16 },
+      trio: { label: 'Trío', count: 3, price: 21 }
+    };
+    let currentPack = 'individual';
+    let currentUser = null;
+    let currentProfile = null;
+    let authMode = 'login';
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', async () => {
+      setPack('individual');
+      setupMinDate();
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session?.user) {
+        await onUserLoggedIn(session.user);
+      }
+      supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+        if (session?.user) {
+          await onUserLoggedIn(session.user);
+        } else {
+          currentUser = null;
+          currentProfile = null;
+          renderNavbar();
+          document.getElementById('admin-panel').classList.add('hidden');
+        }
+      });
+    });
+
+    function setupMinDate() {
+      const dateInput = document.getElementById('booking-date');
+      const d = new Date();
+      d.setDate(d.getDate() + 3);
+      const minStr = d.toISOString().split('T')[0];
+      dateInput.min = minStr;
+    }
+
+    function handleDateChange() {
+      const input = document.getElementById('booking-date');
+      const err = document.getElementById('date-error');
+      const timeSelect = document.getElementById('booking-time');
+      const val = input.value;
+      err.classList.add('hidden');
+
+      if (!val) return;
+      if (val === '2027-01-12') {
+        err.textContent = 'Fecha no disponible, elige otro día.';
+        err.classList.remove('hidden');
+        input.value = '';
+        return;
+      }
+
+      if (val > '2027-01-25') {
+        const dt = new Date(val + 'T12:00:00');
+        const day = dt.getDay();
+        if (day === 0 || day === 6) {
+          timeSelect.innerHTML = `<option value="A consultar (fin de semana)">A consultar (fin de semana)</option>`;
+        } else {
+          timeSelect.innerHTML = `
+            <option value="17:00">17:00</option>
+            <option value="18:00">18:00</option>
+            <option value="19:00">19:00</option>
+            <option value="20:00">20:00</option>
+          `;
+        }
+      } else {
+        timeSelect.innerHTML = `
+          <option value="16:00">16:00</option>
+          <option value="17:00">17:00</option>
+          <option value="18:00">18:00</option>
+          <option value="19:00">19:00</option>
+          <option value="20:00">20:00</option>
+        `;
+      }
+    }
+
+    function selectPackAndScroll(pack) {
+      setPack(pack);
+      document.getElementById('apuntarse').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function setPack(pack) {
+      currentPack = pack;
+      ['individual', 'duo', 'trio'].forEach(p => {
+        const btn = document.getElementById(`pack-btn-${p}`);
+        if (p === pack) {
+          btn.className = 'rounded-2xl border-2 border-hoop-500 bg-hoop-500/15 p-4 text-left transition';
+        } else {
+          btn.className = 'rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-left transition hover:border-white/25';
+        }
+      });
+      renderPlayerForms();
+    }
+
+    function levelMeta(val) {
+      val = Number(val);
+      if (val <= 3) return { label: 'Empezando', color: '#ef4444' };
+      if (val <= 5) return { label: 'En progreso', color: '#f97316' };
+      if (val <= 7) return { label: 'Buena base', color: '#f59e0b' };
+      return { label: 'Muy avanzado', color: '#10b981' };
+    }
+
+    function updateSliderVisual(idx, val) {
+      const meta = levelMeta(val);
+      const badge = document.getElementById(`p-slider-badge-${idx}`);
+      const slider = document.getElementById(`p-improve-level-${idx}`);
+      const pct = ((val - 1) / 9) * 100;
+      slider.style.background = `linear-gradient(90deg, ${meta.color} ${pct}%, #1e293b ${pct}%)`;
+      badge.textContent = `${val}/10 · ${meta.label}`;
+      badge.style.color = meta.color;
+    }
+
+    function renderPlayerForms() {
+      const count = PACKS[currentPack].count;
+      const container = document.getElementById('players-container');
+      container.innerHTML = Array.from({ length: count }, (_, i) => `
+        <div class="rounded-2xl border border-white/10 bg-slate-950/70 p-5">
+          <p class="mb-4 text-xs font-bold uppercase tracking-wider text-hoop-400">Jugador ${i + 1}</p>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <input id="p-name-${i}" type="text" placeholder="Nombre y apellidos" class="rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-hoop-500 focus:outline-none" />
+            <input id="p-age-${i}" type="number" min="6" max="50" placeholder="Edad" class="rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-hoop-500 focus:outline-none" />
+            <input id="p-height-${i}" type="text" placeholder="Altura (ej: 1,72 m)" class="rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-hoop-500 focus:outline-none" />
+            <select id="p-pos-${i}" class="rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-hoop-500 focus:outline-none">
+              <option value="Base">Base</option>
+              <option value="Escolta">Escolta</option>
+              <option value="Alero">Alero</option>
+              <option value="Ala-pívot">Ala-pívot</option>
+              <option value="Pívot">Pívot</option>
+              <option value="Sin definir">Sin definir</option>
+            </select>
+            <input id="p-club-${i}" type="text" placeholder="Club (o Ninguno)" class="rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-hoop-500 focus:outline-none" />
+            <input id="p-cat-${i}" type="text" placeholder="Categoría (ej: Infantil, Cadete...)" class="rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-hoop-500 focus:outline-none" />
+            <input id="p-best-${i}" type="text" placeholder="¿Qué es lo que mejor dominas?" class="sm:col-span-2 rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-hoop-500 focus:outline-none" />
+            <input id="p-improve-${i}" type="text" placeholder="¿Qué quieres mejorar? (tiro, bote, finalizaciones, pases, defensa...)" class="sm:col-span-2 rounded-xl border border-white/15 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-hoop-500 focus:outline-none" />
+          </div>
+          <div class="mt-4 rounded-xl border border-white/10 bg-slate-900/80 p-3.5">
+            <div class="mb-2 flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-300">Nivel actual en eso que quieres mejorar</span>
+              <span id="p-slider-badge-${i}" class="font-bold text-orange-400">5/10 · En progreso</span>
+            </div>
+            <input id="p-improve-level-${i}" type="range" min="1" max="10" value="5"
+              oninput="updateSliderVisual(${i}, this.value)" class="level-slider w-full" />
+            <div class="mt-1 flex justify-between text-[10px] text-slate-500">
+              <span>1</span><span>5</span><span>10</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      for (let i = 0; i < count; i++) updateSliderVisual(i, 5);
+    }
+
+    // === AUTENTICACIÓN ===
+    function openAuthModal() {
+      const m = document.getElementById('auth-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeAuthModal() {
+      const m = document.getElementById('auth-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function setAuthMode(mode) {
+      authMode = mode;
+      const loginTab = document.getElementById('tab-login');
+      const signupTab = document.getElementById('tab-signup');
+      const nameWrap = document.getElementById('signup-name-wrap');
+      const btn = document.getElementById('auth-submit-btn');
+      if (mode === 'login') {
+        loginTab.className = 'rounded-lg bg-hoop-500 py-2 text-xs font-bold text-white';
+        signupTab.className = 'rounded-lg py-2 text-xs font-semibold text-slate-400';
+        nameWrap.classList.add('hidden');
+        btn.textContent = 'Entrar';
+      } else {
+        signupTab.className = 'rounded-lg bg-hoop-500 py-2 text-xs font-bold text-white';
+        loginTab.className = 'rounded-lg py-2 text-xs font-semibold text-slate-400';
+        nameWrap.classList.remove('hidden');
+        btn.textContent = 'Crear cuenta';
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const fullName = document.getElementById('auth-name').value.trim();
+      const msg = document.getElementById('auth-msg');
+      msg.classList.add('hidden');
+
+      if (authMode === 'signup') {
+        const { data, error } = await supabaseClient.auth.signUp({ email, password });
+        if (error) {
+          msg.textContent = error.message;
+          msg.className = 'rounded-lg bg-red-500/20 p-2.5 text-xs font-medium text-red-300';
+          return;
+        }
+        if (data.user) {
+          await supabaseClient.from('profiles').upsert({
+            id: data.user.id,
+            email,
+            full_name: fullName || email.split('@')[0],
+            role: 'student'
+          });
+        }
+        msg.textContent = 'Cuenta creada. Si tu correo pide confirmación, revísalo; si no, ya estás dentro.';
+        msg.className = 'rounded-lg bg-emerald-500/20 p-2.5 text-xs font-medium text-emerald-300';
+      } else {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          msg.textContent = 'Correo o contraseña incorrectos.';
+          msg.className = 'rounded-lg bg-red-500/20 p-2.5 text-xs font-medium text-red-300';
+          return;
+        }
+        await onUserLoggedIn(data.user);
+        closeAuthModal();
+      }
+    }
+
+    async function onUserLoggedIn(user) {
+      currentUser = user;
+      const { data: prof } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .maybeSingle();
+      currentProfile = prof || { email: user.email, full_name: user.email.split('@')[0], role: 'student' };
+      renderNavbar();
+
+      if (currentProfile.role === 'admin') {
+        document.getElementById('admin-panel').classList.remove('hidden');
+        await loadAdminRequests();
+      } else {
+        document.getElementById('admin-panel').classList.add('hidden');
+      }
+    }
+
+    function renderNavbar() {
+      const area = document.getElementById('nav-auth-area');
+      if (!currentUser) {
+        area.innerHTML = `
+          <button onclick="openAuthModal()" class="rounded-xl bg-hoop-500 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-hoop-500/25 transition hover:bg-hoop-600">
+            Acceder / Registrarse
+          </button>`;
+        return;
+      }
+      const displayName = currentProfile?.full_name || currentUser.email.split('@')[0];
+      area.innerHTML = `
+        <button onclick="openProfileModal()" class="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/10">
+          ${displayName} · Mis solicitudes
+        </button>
+        <button onclick="logout()" class="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/20">
+          Salir
+        </button>`;
+    }
+
+    async function logout() {
+      await supabaseClient.auth.signOut();
+    }
+
+    // === ENVIAR SOLICITUD ===
+    async function submitBooking() {
+      const fb = document.getElementById('booking-feedback');
+      fb.classList.add('hidden');
+
+      if (!currentUser) {
+        openAuthModal();
+        return;
+      }
+
+      const court = document.getElementById('booking-court').value;
+      const sessionDate = document.getElementById('booking-date').value;
+      const sessionTime = document.getElementById('booking-time').value;
+
+      if (!sessionDate) {
+        fb.textContent = 'Por favor, selecciona una fecha válida.';
+        fb.className = 'mt-6 rounded-xl bg-red-500/20 p-4 text-sm font-medium text-red-300';
+        return;
+      }
+
+      const count = PACKS[currentPack].count;
+      const players = [];
+      for (let i = 0; i < count; i++) {
+        const name = document.getElementById(`p-name-${i}`).value.trim();
+        if (!name) {
+          fb.textContent = `Rellena al menos el nombre del Jugador ${i + 1}.`;
+          fb.className = 'mt-6 rounded-xl bg-red-500/20 p-4 text-sm font-medium text-red-300';
+          return;
+        }
+        players.push({
+          name,
+          age: document.getElementById(`p-age-${i}`).value,
+          height: document.getElementById(`p-height-${i}`).value.trim(),
+          position: document.getElementById(`p-pos-${i}`).value,
+          club: document.getElementById(`p-club-${i}`).value.trim(),
+          category: document.getElementById(`p-cat-${i}`).value.trim(),
+          strength: document.getElementById(`p-best-${i}`).value.trim(),
+          improve_text: document.getElementById(`p-improve-${i}`).value.trim(),
+          improve_level: Number(document.getElementById(`p-improve-level-${i}`).value)
+        });
+      }
+
+      const btn = document.getElementById('submit-booking-btn');
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+
+      const payload = {
+        user_id: currentUser.id,
+        pack: currentPack,
+        price_eur: PACKS[currentPack].price,
+        court,
+        session_date: sessionDate,
+        session_time: sessionTime,
+        players,
+        status: 'pending'
+      };
+
+      const { error } = await supabaseClient.from('requests').insert(payload);
+
+      if (error) {
+        fb.textContent = 'No se pudo guardar la solicitud: ' + error.message;
+        fb.className = 'mt-6 rounded-xl bg-red-500/20 p-4 text-sm font-medium text-red-300';
+      } else {
+        const summary = players.map((p, idx) =>
+          `J${idx + 1}: ${p.name} (${p.age || '?'} años, ${p.position}, mejora: ${p.improve_text || '-'} [${p.improve_level}/10])`
+        ).join(' | ');
+
+        try {
+          await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+            user_email: currentUser.email,
+            pack: PACKS[currentPack].label,
+            price_eur: PACKS[currentPack].price,
+            court,
+            session_date: sessionDate,
+            session_time: sessionTime,
+            players_summary: summary
+          });
+        } catch (emailErr) {
+          console.warn('EmailJS warning:', emailErr);
+        }
+
+        fb.textContent = '¡Solicitud enviada! Rodrigo la revisará y podrás ver la respuesta en "Mis solicitudes".';
+        fb.className = 'mt-6 rounded-xl bg-emerald-500/20 p-4 text-sm font-medium text-emerald-300';
+        renderPlayerForms();
+        if (currentProfile?.role === 'admin') await loadAdminRequests();
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Enviar solicitud';
+    }
+
+    // === MIS SOLICITUDES (ALUMNO) ===
+    async function openProfileModal() {
+      const m = document.getElementById('profile-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.getElementById('profile-email-label').textContent = currentUser.email;
+      const list = document.getElementById('my-requests-list');
+      list.innerHTML = '<p class="text-sm text-slate-400">Cargando...</p>';
+
+      const { data } = await supabaseClient
+        .from('requests')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+      if (!data || !data.length) {
+        list.innerHTML = '<p class="text-sm text-slate-400">Todavía no has enviado ninguna solicitud.</p>';
+        return;
+      }
+
+      list.innerHTML = data.map(r => {
+        const st = r.status === 'approved'
+          ? '<span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-300">Aprobada</span>'
+          : r.status === 'rejected'
+          ? '<span class="rounded-full bg-red-500/20 px-2.5 py-0.5 text-xs font-bold text-red-300">Rechazada</span>'
+          : '<span class="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold text-amber-300">Pendiente</span>';
+        return `
+          <div class="rounded-2xl border border-white/10 bg-slate-950/70 p-4">
+            <div class="flex items-center justify-between">
+              <p class="font-bold text-white uppercase text-sm">${r.pack} · ${r.price_eur} €</p>
+              ${st}
+            </div>
+            <p class="mt-1 text-xs text-slate-400">${r.session_date} · ${r.session_time} · ${r.court}</p>
+            ${r.admin_note ? `<p class="mt-2 rounded-lg bg-slate-900 p-2 text-xs text-slate-200"><strong>Mensaje de Rodrigo:</strong> ${r.admin_note}</p>` : ''}
+          </div>`;
+      }).join('');
+    }
+    function closeProfileModal() {
+      const m = document.getElementById('profile-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // === PANEL DE RODRIGO (ADMIN) ===
+    async function loadAdminRequests() {
+      const { data } = await supabaseClient
+        .from('requests')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      const reqs = data || [];
+      const pending = reqs.filter(r => r.status === 'pending').length;
+      const approved = reqs.filter(r => r.status === 'approved');
+      const revenue = approved.reduce((sum, r) => sum + Number(r.price_eur || 0), 0);
+
+      document.getElementById('stat-pending').textContent = pending;
+      document.getElementById('stat-approved').textContent = approved.length;
+      document.getElementById('stat-revenue').textContent = `${revenue} €`;
+
+      const list = document.getElementById('admin-requests-list');
+      if (!reqs.length) {
+        list.innerHTML = '<p class="text-sm text-slate-400">No hay solicitudes todavía.</p>';
+        return;
+      }
+
+      list.innerHTML = reqs.map(r => {
+        const playersHtml = (r.players || []).map((p, i) => {
+          const meta = levelMeta(p.improve_level || 5);
+          return `
+            <div class="mt-2 rounded-xl border border-white/10 bg-slate-950/70 p-3 text-xs text-slate-300">
+              <p class="font-bold text-white">Jugador ${i + 1}: ${p.name} (${p.age || '?'} años · ${p.height || '-'} · ${p.position || '-'})</p>
+              <p class="mt-1">Club: ${p.club || '-'} · Categoría: ${p.category || '-'}</p>
+              <p class="mt-1">Domina: ${p.strength || '-'} | Quiere mejorar: <strong class="text-white">${p.improve_text || '-'}</strong></p>
+              <div class="mt-2 flex items-center gap-2">
+                <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-800">
+                  <div style="width:${(p.improve_level || 5) * 10}%; background:${meta.color}" class="h-full rounded-full"></div>
+                </div>
+                <span style="color:${meta.color}" class="font-bold">${p.improve_level || 5}/10</span>
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="font-display text-lg uppercase text-white">${r.pack} · ${r.price_eur} €</p>
+                <p class="text-xs text-slate-400">${r.session_date} · ${r.session_time} · ${r.court}</p>
+              </div>
+              <span class="rounded-full px-3 py-1 text-xs font-bold ${
+                r.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' :
+                r.status === 'rejected' ? 'bg-red-500/20 text-red-300' : 'bg-amber-500/20 text-amber-300'
+              }">${r.status}</span>
+            </div>
+            ${playersHtml}
+            <div class="mt-4 flex flex-wrap gap-2">
+              <input id="note-${r.id}" type="text" value="${r.admin_note || ''}" placeholder="Nota opcional para el alumno..."
+                class="min-w-[200px] flex-1 rounded-xl border border-white/15 bg-slate-950 px-3 py-2 text-xs text-white" />
+              <button onclick="updateRequestStatus('${r.id}', 'approved')" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700">Aprobar</button>
+              <button onclick="updateRequestStatus('${r.id}', 'rejected')" class="rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700">Rechazar</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function updateRequestStatus(id, status) {
+      const note = document.getElementById(`note-${id}`).value.trim();
+      await supabaseClient.from('requests').update({ status, admin_note: note }).eq('id', id);
+      await loadAdminRequests();
+    }
+  </script>
+</body>
+</html>
