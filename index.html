@@ -552,45 +552,7 @@
         `;
       }
     }
-      const input = document.getElementById('booking-date');
-      const err = document.getElementById('date-error');
-      const timeSelect = document.getElementById('booking-time');
-      const val = input.value;
-      err.classList.add('hidden');
-
-      if (!val) return;
-      if (val === '2027-01-12') {
-        err.textContent = 'Fecha no disponible, elige otro día.';
-        err.classList.remove('hidden');
-        input.value = '';
-        return;
-      }
-
-      if (val > '2027-01-25') {
-        const dt = new Date(val + 'T12:00:00');
-        const day = dt.getDay();
-        if (day === 0 || day === 6) {
-          timeSelect.innerHTML = `<option value="A consultar (fin de semana)">A consultar (fin de semana)</option>`;
-        } else {
-          timeSelect.innerHTML = `
-            <option value="17:00">17:00</option>
-            <option value="18:00">18:00</option>
-            <option value="19:00">19:00</option>
-            <option value="20:00">20:00</option>
-          `;
-        }
-      } else {
-        timeSelect.innerHTML = `
-          <option value="16:00">16:00</option>
-          <option value="17:00">17:00</option>
-          <option value="18:00">18:00</option>
-          <option value="19:00">19:00</option>
-          <option value="20:00">20:00</option>
-        `;
-      }
-    }
-
-    function selectPackAndScroll(pack) {
+      function selectPackAndScroll(pack) {
       setPack(pack);
       document.getElementById('apuntarse').scrollIntoView({ behavior: 'smooth' });
     }
