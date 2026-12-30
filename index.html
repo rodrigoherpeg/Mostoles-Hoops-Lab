@@ -1,0 +1,14 @@
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  // Configuración Supabase
+  const SUPABASE_URL = 'https://iluzmzmnndbbgetmrqxz.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_mOImUHPXUZQFF2M5UyFCkQ_Eff5nJXr';
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // Configuración EmailJS
+  const EMAILJS_PUBLIC_KEY = 'efQwWtKLd6YQLzx77';
+  const EMAILJS_SERVICE_ID = 'service_bwopkvi';
+  const EMAILJS_TEMPLATE_ID = 'template_y514m2j';
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+</script>
