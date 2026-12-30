@@ -522,21 +522,26 @@
         return;
       }
 
+      const dt = new Date(val + 'T12:00:00');
+      const day = dt.getDay();
+
+      // A partir del finde del 16 de enero (2027-01-16): fines de semana solo a consultar
+      if (val >= '2027-01-16' && (day === 0 || day === 6)) {
+        timeSelect.innerHTML = `<option value="A consultar (fin de semana)">Horario a consultar / modificar</option>`;
+        return;
+      }
+
+      // Entre semana después del 25 de enero: desde las 17:00
       if (val > '2027-01-25') {
-        const dt = new Date(val + 'T12:00:00');
-        const day = dt.getDay();
-        if (day === 0 || day === 6) {
-          timeSelect.innerHTML = `<option value="A consultar (fin de semana)">A consultar (fin de semana)</option>`;
-        } else {
-          timeSelect.innerHTML = `
-            <option value="17:00">17:00</option>
-            <option value="18:00">18:00</option>
-            <option value="19:00">19:00</option>
-            <option value="20:00">20:00</option>
-            <option value="21:00">21:00</option>
-          `;
-        }
+        timeSelect.innerHTML = `
+          <option value="17:00">17:00</option>
+          <option value="18:00">18:00</option>
+          <option value="19:00">19:00</option>
+          <option value="20:00">20:00</option>
+          <option value="21:00">21:00</option>
+        `;
       } else {
+        // Antes del 16 de enero (cualquier día) o entre semana hasta el 25: horario amplio
         timeSelect.innerHTML = `
           <option value="09:00">09:00</option>
           <option value="10:00">10:00</option>
