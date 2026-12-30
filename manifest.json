@@ -1,0 +1,23 @@
+{
+  "name": "Móstoles Hoops Lab",
+  "short_name": "Hoops Lab",
+  "description": "Tecnificaciones de baloncesto y reservas en Móstoles Hoops Lab.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
