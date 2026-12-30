@@ -1,8 +1,8 @@
-const CACHE_NAME = 'hoops-lab-v2';
+const CACHE_NAME = 'hoops-lab-v3';
 const STATIC_ASSETS = [
   '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png'
+  '/icon-192.png.webp',
+  '/icon-512.png.webp'
 ];
 
 self.addEventListener('install', (event) => {
