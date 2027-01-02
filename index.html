@@ -969,22 +969,61 @@ if (!busyError) {
         .catch((err) => console.error('Error SW:', err));
     });
   }
-    const bookingDateEl = document.getElementById('booking-date');
+   const bookingDateEl = document.getElementById('booking-date');
 const bookingTimeEl = document.getElementById('booking-time');
+const bookingSlotsEl = document.getElementById('booking-time-slots');
+
+function renderBookingTimeGrid(busyTimes = []) {
+  if (!bookingTimeEl || !bookingSlotsEl) return;
+
+  const options = Array.from(bookingTimeEl.options || []).filter((opt) => opt.value);
+  bookingSlotsEl.innerHTML = '';
+
+  options.forEach((opt) => {
+    const val = String(opt.value).slice(0, 5);
+    const isBusy = busyTimes.includes(val);
+    const isSelected = String(bookingTimeEl.value).slice(0, 5) === val && !isBusy;
+
+    opt.disabled = isBusy;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.time = opt.value;
+    btn.disabled = isBusy;
+
+    if (isBusy) {
+      btn.className =
+        'rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm font-medium text-zinc-500 line-through cursor-not-allowed';
+      btn.innerHTML = `<span>${val}</span><span class="block text-[10px] no-underline">Ocupado</span>`;
+    } else if (isSelected) {
+      btn.className =
+        'rounded-xl border border-orange-400 bg-orange-500 px-3 py-2.5 text-sm font-semibold text-black shadow-sm transition';
+      btn.textContent = val;
+    } else {
+      btn.className =
+        'rounded-xl border border-white/15 bg-zinc-900/80 px-3 py-2.5 text-sm font-medium text-white hover:border-orange-400/70 hover:bg-zinc-800 transition';
+      btn.textContent = val;
+    }
+
+    btn.addEventListener('click', () => {
+      if (isBusy) return;
+      bookingTimeEl.value = opt.value;
+      bookingTimeEl.dispatchEvent(new Event('change', { bubbles: true }));
+      renderBookingTimeGrid(busyTimes);
+    });
+
+    bookingSlotsEl.appendChild(btn);
+  });
+}
 
 async function refreshBookingTimeSlots() {
   if (!bookingDateEl || !bookingTimeEl) return;
 
   const selectedDate = bookingDateEl.value;
-  const options = Array.from(bookingTimeEl.options || []);
-
-  // Primero habilita todas las opciones y limpia "(Ocupado)"
-  options.forEach((opt) => {
-    opt.disabled = false;
-    opt.textContent = opt.textContent.replace(/\s*\(Ocupado\)$/i, '');
-  });
-
-  if (!selectedDate) return;
+  if (!selectedDate) {
+    renderBookingTimeGrid([]);
+    return;
+  }
 
   const { data, error } = await supabaseClient.rpc('get_busy_slots', {
     target_date: selectedDate
@@ -992,30 +1031,26 @@ async function refreshBookingTimeSlots() {
 
   if (error) {
     console.error('Error al cargar horas ocupadas:', error);
+    renderBookingTimeGrid([]);
     return;
   }
 
   const busyTimes = (data || []).map((row) => String(row.slot_time).slice(0, 5));
 
-  options.forEach((opt) => {
-    const optVal = String(opt.value || '').slice(0, 5);
-    if (optVal && busyTimes.includes(optVal)) {
-      opt.disabled = true;
-      if (!opt.textContent.includes('(Ocupado)')) {
-        opt.textContent = `${opt.textContent} (Ocupado)`;
-      }
-    }
-  });
-
-  // Si la hora que tenía seleccionada ahora está ocupada, la limpia
   const currentVal = String(bookingTimeEl.value || '').slice(0, 5);
   if (currentVal && busyTimes.includes(currentVal)) {
     bookingTimeEl.value = '';
   }
+
+  renderBookingTimeGrid(busyTimes);
 }
 
 if (bookingDateEl) {
   bookingDateEl.addEventListener('change', refreshBookingTimeSlots);
+}
+
+// Pinta las cápsulas al cargar la página
+renderBookingTimeGrid([]);
 }
 </script>
 </body>
