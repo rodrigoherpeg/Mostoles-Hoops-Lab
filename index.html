@@ -359,7 +359,6 @@
             <div>
               <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">Horario</label>
               <select id="booking-time"
-                <div id="booking-time-slots" class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
                 class="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-sm text-white focus:border-hoop-500 focus:outline-none">
                 <option value="16:00">16:00</option>
                 <option value="17:00">17:00</option>
@@ -969,65 +968,22 @@ if (!busyError) {
         .catch((err) => console.error('Error SW:', err));
     });
   }
-   const bookingDateEl = document.getElementById('booking-date');
+ const bookingDateEl = document.getElementById('booking-date');
 const bookingTimeEl = document.getElementById('booking-time');
-const bookingSlotsEl = document.getElementById('booking-time-slots');
 
-function renderBookingTimeGrid(busyTimes = []) {
-  if (!bookingTimeEl || !bookingSlotsEl) return;
-
-  const options = Array.from(bookingTimeEl.options || []).filter((opt) => opt.value);
-  bookingSlotsEl.innerHTML = '';
-
-  options.forEach((opt) => {
-    const val = String(opt.value).slice(0, 5);
-    const isBusy = busyTimes.includes(val);
-    const isSelected = String(bookingTimeEl.value).slice(0, 5) === val && !isBusy;
-
-    opt.disabled = isBusy;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.disabled = isBusy;
-    btn.textContent = isBusy ? `${val} (Ocupado)` : val;
-
-    btn.style.padding = '10px 12px';
-    btn.style.borderRadius = '12px';
-    btn.style.fontWeight = '600';
-    btn.style.fontSize = '14px';
-    btn.style.cursor = isBusy ? 'not-allowed' : 'pointer';
-
-    if (isBusy) {
-      btn.style.backgroundColor = '#27272a';
-      btn.style.color = '#9ca3af';
-      btn.style.border = '1px solid #3f3f46';
-    } else if (isSelected) {
-      btn.style.backgroundColor = '#f97316';
-      btn.style.color = '#000000';
-      btn.style.border = '1px solid #fb923c';
-    } else {
-      btn.style.backgroundColor = '#18181b';
-      btn.style.color = '#ffffff';
-      btn.style.border = '1px solid #52525b';
-    }
-
-    btn.addEventListener('click', () => {
-      if (isBusy) return;
-      bookingTimeEl.value = opt.value;
-      bookingTimeEl.dispatchEvent(new Event('change', { bubbles: true }));
-      renderBookingTimeGrid(busyTimes);
-    });
-
-    bookingSlotsEl.appendChild(btn);
-  });
-}
+async function refreshBookingTimeSlots() {
   if (!bookingDateEl || !bookingTimeEl) return;
 
   const selectedDate = bookingDateEl.value;
-  if (!selectedDate) {
-    renderBookingTimeGrid([]);
-    return;
-  }
+  const options = Array.from(bookingTimeEl.options || []);
+
+  // Restaura todas las horas visibles y libres
+  options.forEach((opt) => {
+    opt.disabled = false;
+    opt.textContent = opt.textContent.replace(/\s*\(Ocupado\)$/i, '');
+  });
+
+  if (!selectedDate) return;
 
   const { data, error } = await supabaseClient.rpc('get_busy_slots', {
     target_date: selectedDate
@@ -1035,26 +991,30 @@ function renderBookingTimeGrid(busyTimes = []) {
 
   if (error) {
     console.error('Error al cargar horas ocupadas:', error);
-    renderBookingTimeGrid([]);
     return;
   }
 
   const busyTimes = (data || []).map((row) => String(row.slot_time).slice(0, 5));
 
+  options.forEach((opt) => {
+    const optVal = String(opt.value || '').slice(0, 5);
+    if (optVal && busyTimes.includes(optVal)) {
+      opt.disabled = true;
+      if (!opt.textContent.includes('(Ocupado)')) {
+        opt.textContent = `${opt.textContent} (Ocupado)`;
+      }
+    }
+  });
+
   const currentVal = String(bookingTimeEl.value || '').slice(0, 5);
   if (currentVal && busyTimes.includes(currentVal)) {
     bookingTimeEl.value = '';
   }
-
-  renderBookingTimeGrid(busyTimes);
 }
 
 if (bookingDateEl) {
   bookingDateEl.addEventListener('change', refreshBookingTimeSlots);
-}
-
-// Pinta las cápsulas al cargar la página
-renderBookingTimeGrid([]);
+  refreshBookingTimeSlots();
 }
 </script>
 </body>
