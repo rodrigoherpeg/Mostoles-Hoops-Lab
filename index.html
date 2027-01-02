@@ -10,7 +10,6 @@
   <title>Móstoles Hoops Lab | Tecnificaciones de Baloncesto</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
@@ -467,11 +466,6 @@
     const SUPABASE_KEY = 'sb_publishable_mOImUHPXUZQFF2M5UyFCkQ_Eff5nJXr';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const EMAILJS_PUBLIC_KEY = 'efQwWtKLd6YQLzx77';
-    const EMAILJS_SERVICE_ID = 'service_bwopkvi';
-    const EMAILJS_TEMPLATE_ID = 'template_y514m2j';
-    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-
     // Estado global
     const PACKS = {
       individual: { label: 'Individual', count: 1, price: 9 },
@@ -825,19 +819,25 @@ if (!busyError) {
           `J${idx + 1}: ${p.name} (${p.age || '?'} años, ${p.position}, mejora: ${p.improve_text || '-'} [${p.improve_level}/10])`
         ).join(' | ');
 
-        try {
-          await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-            user_email: currentUser.email,
-            pack: PACKS[currentPack].label,
-            price_eur: PACKS[currentPack].price,
-            court,
-            session_date: sessionDate,
-            session_time: sessionTime,
-            players_summary: summary
-          });
-        } catch (emailErr) {
-          console.warn('EmailJS warning:', emailErr);
+       try {
+        const res = await fetch('/api/enviar-cita', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: currentUser.email,
+            email: currentUser.email,
+            pack: `${PACKS[currentPack].label} (${PACKS[currentPack].price}€)`,
+            time: `${sessionDate} · ${sessionTime} · Pista ${court}`,
+            message: summary,
+          }),
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
         }
+      } catch (emailErr) {
+        console.warn('Brevo warning:', emailErr);
+      }
 
         fb.textContent = '¡Solicitud enviada! Rodrigo la revisará y podrás ver la respuesta en "Mis solicitudes".';
         fb.className = 'mt-6 rounded-xl bg-emerald-500/20 p-4 text-sm font-medium text-emerald-300';
