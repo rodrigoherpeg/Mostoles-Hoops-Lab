@@ -789,6 +789,20 @@
       const btn = document.getElementById('submit-booking-btn');
       btn.disabled = true;
       btn.textContent = 'Enviando...';
+      const { data: busyData, error: busyError } = await supabaseClient.rpc('get_busy_slots', {
+  target_date: sessionDate
+});
+
+if (!busyError) {
+  const busyTimes = (busyData || []).map((row) => String(row.slot_time).slice(0, 5));
+  if (busyTimes.includes(String(sessionTime).slice(0, 5))) {
+    fb.textContent = 'Esa hora ya está ocupada. Por favor, elige otra.';
+    fb.className = 'mt-6 rounded-xl bg-red-500/20 p-4 text-sm font-medium text-red-300';
+    btn.disabled = false;
+    btn.textContent = 'Solicitar Reserva'; // Pon el texto original de tu botón si es distinto
+    return;
+  }
+}
 
       const payload = {
         user_id: currentUser.id,
@@ -954,6 +968,54 @@
         .catch((err) => console.error('Error SW:', err));
     });
   }
+    const bookingDateEl = document.getElementById('booking-date');
+const bookingTimeEl = document.getElementById('booking-time');
+
+async function refreshBookingTimeSlots() {
+  if (!bookingDateEl || !bookingTimeEl) return;
+
+  const selectedDate = bookingDateEl.value;
+  const options = Array.from(bookingTimeEl.options || []);
+
+  // Primero habilita todas las opciones y limpia "(Ocupado)"
+  options.forEach((opt) => {
+    opt.disabled = false;
+    opt.textContent = opt.textContent.replace(/\s*\(Ocupado\)$/i, '');
+  });
+
+  if (!selectedDate) return;
+
+  const { data, error } = await supabaseClient.rpc('get_busy_slots', {
+    target_date: selectedDate
+  });
+
+  if (error) {
+    console.error('Error al cargar horas ocupadas:', error);
+    return;
+  }
+
+  const busyTimes = (data || []).map((row) => String(row.slot_time).slice(0, 5));
+
+  options.forEach((opt) => {
+    const optVal = String(opt.value || '').slice(0, 5);
+    if (optVal && busyTimes.includes(optVal)) {
+      opt.disabled = true;
+      if (!opt.textContent.includes('(Ocupado)')) {
+        opt.textContent = `${opt.textContent} (Ocupado)`;
+      }
+    }
+  });
+
+  // Si la hora que tenía seleccionada ahora está ocupada, la limpia
+  const currentVal = String(bookingTimeEl.value || '').slice(0, 5);
+  if (currentVal && busyTimes.includes(currentVal)) {
+    bookingTimeEl.value = '';
+  }
+}
+
+if (bookingDateEl) {
+  bookingDateEl.addEventListener('change', refreshBookingTimeSlots);
+}
 </script>
 </body>
 </html>
