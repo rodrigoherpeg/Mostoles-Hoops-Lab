@@ -988,21 +988,27 @@ function renderBookingTimeGrid(busyTimes = []) {
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.dataset.time = opt.value;
     btn.disabled = isBusy;
+    btn.textContent = isBusy ? `${val} (Ocupado)` : val;
+
+    btn.style.padding = '10px 12px';
+    btn.style.borderRadius = '12px';
+    btn.style.fontWeight = '600';
+    btn.style.fontSize = '14px';
+    btn.style.cursor = isBusy ? 'not-allowed' : 'pointer';
 
     if (isBusy) {
-      btn.className =
-        'rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm font-medium text-zinc-500 line-through cursor-not-allowed';
-      btn.innerHTML = `<span>${val}</span><span class="block text-[10px] no-underline">Ocupado</span>`;
+      btn.style.backgroundColor = '#27272a';
+      btn.style.color = '#9ca3af';
+      btn.style.border = '1px solid #3f3f46';
     } else if (isSelected) {
-      btn.className =
-        'rounded-xl border border-orange-400 bg-orange-500 px-3 py-2.5 text-sm font-semibold text-black shadow-sm transition';
-      btn.textContent = val;
+      btn.style.backgroundColor = '#f97316';
+      btn.style.color = '#000000';
+      btn.style.border = '1px solid #fb923c';
     } else {
-      btn.className =
-        'rounded-xl border border-white/15 bg-zinc-900/80 px-3 py-2.5 text-sm font-medium text-white hover:border-orange-400/70 hover:bg-zinc-800 transition';
-      btn.textContent = val;
+      btn.style.backgroundColor = '#18181b';
+      btn.style.color = '#ffffff';
+      btn.style.border = '1px solid #52525b';
     }
 
     btn.addEventListener('click', () => {
@@ -1015,8 +1021,6 @@ function renderBookingTimeGrid(busyTimes = []) {
     bookingSlotsEl.appendChild(btn);
   });
 }
-
-async function refreshBookingTimeSlots() {
   if (!bookingDateEl || !bookingTimeEl) return;
 
   const selectedDate = bookingDateEl.value;
